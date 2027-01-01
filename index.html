@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="شاشة DM" />
+  <meta name="theme-color" content="#0f2325" />
+  <title>شاشة الـ DM | متجر، حالات، ترحال، جو</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Tajawal (with clean system fallbacks for offline use) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['Tajawal', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-primary: #13282a;
+      --bg-secondary: #091011;
+      --card-bg: #586567;
+      --text-main: #f3f7f7;
+      --accent-color: #ffffff;
+      --accent-text: #13282a;
+      --pill-bg: rgba(13, 24, 25, 0.56);
+      --border-soft: rgba(255, 255, 255, 0.25);
+      --tarot-bg-1: rgba(35, 62, 64, 0.90);
+      --tarot-bg-2: rgba(15, 27, 29, 0.95);
+    }
+
+    body.light-theme {
+      --bg-primary: #e7efef;
+      --bg-secondary: #d4e2e2;
+      --card-bg: #ffffff;
+      --text-main: #13282a;
+      --accent-color: #163a3d;
+      --accent-text: #ffffff;
+      --pill-bg: rgba(255, 255, 255, 0.85);
+      --border-soft: rgba(19, 40, 42, 0.22);
+      --tarot-bg-1: rgba(255, 255, 255, 0.96);
+      --tarot-bg-2: rgba(235, 244, 244, 0.98);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Tajawal', 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+      background:
+        radial-gradient(circle at 22% 20%, color-mix(in srgb, var(--bg-primary) 85%, #3c8c90) 0%, transparent 55%),
+        linear-gradient(155deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .dm-card {
+      background: color-mix(in srgb, var(--card-bg) 72%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+      color: var(--text-main);
+    }
+
+    .dm-pill {
+      background: var(--pill-bg);
+      border: 1px solid var(--border-soft);
+      color: var(--text-main);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dm-pill:hover {
+      border-color: var(--accent-color);
+      transform: translateY(-1px);
+    }
+
+    .dm-pill.active {
+      background: var(--accent-color);
+      color: var(--accent-text);
+      border-color: var(--accent-color);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    }
+
+    .num-badge {
+      background: var(--pill-bg);
+      border: 1.5px solid var(--border-soft);
+      color: var(--text-main);
+      transition: all 0.2s ease;
+    }
+
+    .num-badge.active {
+      background: var(--accent-color);
+      color: var(--accent-text);
+      border-color: var(--accent-color);
+      font-weight: 800;
+    }
+
+    /* Tarot Card Style for Conditions */
+    .tarot-card {
+      background: linear-gradient(165deg, var(--tarot-bg-1) 0%, var(--tarot-bg-2) 100%);
+      border: 1.5px solid var(--border-soft);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.26);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      color: var(--text-main);
+    }
+
+    .tarot-card::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      pointer-events: none;
+    }
+
+    .tarot-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-color);
+    }
+
+    /* Interactive condition cross-link highlight */
+    .cond-link {
+      color: #f59e0b;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 4px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 3px;
+      border-radius: 4px;
+      transition: background 0.15s ease;
+    }
+
+    body:not(.light-theme) .cond-link {
+      color: #fde68a;
+    }
+
+    .cond-link:hover {
+      background: rgba(245, 158, 11, 0.18);
+    }
+
+    /* Accent Buttons */
+    .btn-accent {
+      background: var(--accent-color);
+      color: var(--accent-text);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(128, 128, 128, 0.08);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(128, 128, 128, 0.35);
+      border-radius: 999px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeUp 0.25s ease forwards;
+    }
+
+    .bottom-nav {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg-secondary) 92%, transparent) 42%, var(--bg-secondary) 100%);
+    }
+
+    .nav-btn {
+      color: var(--text-main);
+      opacity: 0.82;
+      transition: all 0.2s ease;
+    }
+    .nav-btn:hover {
+      opacity: 1;
+      background: rgba(128, 128, 128, 0.16);
+    }
+    .nav-btn.active {
+      opacity: 1;
+      background: var(--accent-color);
+      color: var(--accent-text);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen select-none sm:select-auto">
+
+  <!-- ================= TOP HEADER ================= -->
+  <header class="sticky top-0 z-30 w-full px-4 sm:px-8 pt-4 pb-2">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      
+      <!-- Right side (in RTL): Circular Back / Forward arrows -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button id="btn-nav-prev" onclick="navigateTab(-1)" title="القسم السابق"
+          class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 flex items-center justify-center transition hover:opacity-80"
+          style="border-color: var(--text-main); color: var(--text-main);">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+        <button id="btn-nav-next" onclick="navigateTab(1)" title="القسم التالي"
+          class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 flex items-center justify-center transition hover:opacity-80"
+          style="border-color: var(--text-main); color: var(--text-main);">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Center: Large Pill Banner with geometric ornaments -->
+      <div class="flex-1 max-w-2xl mx-auto">
+        <div class="rounded-full h-11 sm:h-13 px-4 sm:px-6 flex items-center justify-between shadow-lg relative overflow-hidden"
+          style="background: var(--accent-color); color: var(--accent-text);">
+          <!-- Right geometric ornament -->
+          <svg class="w-10 sm:w-14 h-8 opacity-35 shrink-0" viewBox="0 0 60 32" fill="none" stroke="currentColor" stroke-width="1.3">
+            <path d="M2 16L14 4L26 16L14 28Z"/>
+            <path d="M14 16L26 4L38 16L26 28Z"/>
+            <circle cx="14" cy="16" r="3"/>
+          </svg>
+
+          <h1 id="header-title" class="text-xl sm:text-2xl font-extrabold tracking-wide text-center truncate px-2">متجر</h1>
+
+          <!-- Left geometric ornament -->
+          <svg class="w-10 sm:w-14 h-8 opacity-35 shrink-0" viewBox="0 0 60 32" fill="none" stroke="currentColor" stroke-width="1.3">
+            <path d="M22 16L34 4L46 16L34 28Z"/>
+            <path d="M34 16L46 4L58 16L46 28Z"/>
+            <circle cx="46" cy="16" r="3"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Left side: Quick Theme Toggle + Offline Status -->
+      <div class="flex items-center justify-end gap-2 shrink-0">
+        <button onclick="toggleDarkLight()" id="btn-theme-mode" title="تبديل الوضع الليلي / النهاري"
+          class="w-10 h-10 rounded-full dm-pill flex items-center justify-center text-base shadow">
+          ☀️
+        </button>
+        <button onclick="openThemeModal()" title="تخصيص الألوان"
+          class="w-10 h-10 rounded-full dm-pill flex items-center justify-center text-base shadow">
+          🎨
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 pt-2 pb-28 sm:pb-32">
+
+    <!-- ========== TAB 1: المتجر (SHOP) ========== -->
+    <section id="tab-shop" class="tab-section animate-fade">
+      <!-- Shop Categories & Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div id="shop-categories" class="flex flex-wrap items-center gap-2"></div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <div class="relative flex-1 sm:w-52">
+            <input id="shop-search" type="text" placeholder="ابحث في المتجر..."
+              oninput="renderShopList()"
+              class="w-full rounded-full dm-pill px-4 py-1.5 text-sm focus:outline-none" />
+          </div>
+          <button onclick="openShopItemModal()"
+            class="btn-accent shrink-0 rounded-full font-bold text-xs sm:text-sm px-4 py-1.5 shadow transition flex items-center gap-1.5 hover:opacity-90">
+            <span>+ إضافة غرض</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Shop Main Grid: Right = Two Columns of Pills | Left = Detail Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Item List (Two columns on tablet/desktop) -->
+        <div class="lg:col-span-7 xl:col-span-7 order-2 lg:order-1">
+          <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 max-h-[65vh] overflow-y-auto pl-1"></div>
+          <p id="shop-empty" class="hidden text-center opacity-70 py-10 dm-card rounded-3xl">لا توجد أغراض مطابقة في هذا المتجر.</p>
+        </div>
+
+        <!-- Detail Card (Left side in RTL) -->
+        <div class="lg:col-span-5 xl:col-span-5 order-1 lg:order-2 lg:sticky lg:top-20">
+          <div id="shop-detail-card" class="dm-card rounded-[28px] p-5 sm:p-6 min-h-[380px] sm:min-h-[430px] flex flex-col justify-between">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========== TAB 2: الحالات (CONDITIONS - TAROT CARDS) ========== -->
+    <section id="tab-conditions" class="tab-section hidden animate-fade">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <p class="text-sm sm:text-base opacity-85">
+          اضغط على أي كلمة <span class="cond-link" style="cursor:default">مظللة</span> داخل البطاقة لعرض شرحها الفوري.
+        </p>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <input id="cond-search" type="text" placeholder="ابحث عن حالة..."
+            oninput="renderConditions()"
+            class="flex-1 sm:w-52 rounded-full dm-pill px-4 py-1.5 text-sm focus:outline-none" />
+          <button onclick="openConditionModal()"
+            class="btn-accent shrink-0 rounded-full font-bold text-xs sm:text-sm px-4 py-1.5 shadow hover:opacity-90 transition">
+            + حالة جديدة
+          </button>
+        </div>
+      </div>
+
+      <div id="conditions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ========== TAB 3: الترحال (TRAVEL) ========== -->
+    <section id="tab-travel" class="tab-section hidden animate-fade">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- Interactive Calculator -->
+        <div class="lg:col-span-5 dm-card rounded-[28px] p-5 sm:p-6">
+          <div class="flex items-center gap-2 mb-4 pb-3 border-b" style="border-color: var(--border-soft);">
+            <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"/>
+              <polygon points="10,10 16,8 14,14 8,16"/>
+            </svg>
+            <h2 class="text-xl font-bold">حاسبة المسافة والترحال</h2>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm opacity-80 mb-1.5">المسافة المطلوبة</label>
+              <div class="flex gap-2">
+                <input id="calc-distance" type="number" min="0" step="0.1" value="10"
+                  oninput="calculateTravel()"
+                  class="flex-1 rounded-2xl dm-pill px-4 py-2.5 text-lg font-bold focus:outline-none" />
+                <select id="calc-unit" onchange="calculateTravel()"
+                  class="rounded-2xl dm-pill px-3 py-2.5 text-sm font-bold focus:outline-none">
+                  <option value="mile">مايل (Mile)</option>
+                  <option value="km">كيلومتر (KM)</option>
+                  <option value="meter">متر (Meter)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm opacity-80 mb-1.5">طبيعة الطريق / التضاريس</label>
+              <select id="calc-terrain" onchange="calculateTravel()"
+                class="w-full rounded-2xl dm-pill px-4 py-2.5 text-sm font-bold focus:outline-none">
+                <option value="road">اليابسة - طريق ممهد (سرعة كاملة 100%)</option>
+                <option value="rough">بدون طريق / بر / تضاريس وعرة (نصف السرعة 50%)</option>
+                <option value="mountain_boots">الجبال - على الأقدام بحذاء ثلج</option>
+                <option value="mountain_noboots">الجبال - على الأقدام بدون حذاء ثلج</option>
+                <option value="sled">الجبال - زلاجة كلاب / تشوكوبو</option>
+              </select>
+            </div>
+
+            <!-- Converted Distances -->
+            <div class="grid grid-cols-3 gap-2 pt-2">
+              <div class="rounded-2xl dm-pill p-3 text-center">
+                <div class="text-xs opacity-70">متر</div>
+                <div id="conv-meter" class="text-base font-extrabold mt-0.5">-</div>
+              </div>
+              <div class="rounded-2xl dm-pill p-3 text-center">
+                <div class="text-xs opacity-70">كيلومتر</div>
+                <div id="conv-km" class="text-base font-extrabold mt-0.5">-</div>
+              </div>
+              <div class="rounded-2xl dm-pill p-3 text-center">
+                <div class="text-xs opacity-70">مايل</div>
+                <div id="conv-mile" class="text-base font-extrabold text-amber-400 mt-0.5">-</div>
+              </div>
+            </div>
+
+            <!-- Estimated Times -->
+            <div class="space-y-2 pt-2 border-t border-dashed" style="border-color: var(--border-soft);">
+              <h3 class="text-sm font-bold opacity-90">الوقت المتوقع للوصول:</h3>
+              <div class="flex items-center justify-between rounded-2xl bg-emerald-500/15 border border-emerald-400/35 px-4 py-2.5">
+                <span class="font-bold">وتيرة سريعة</span>
+                <span id="time-fast" class="font-bold">-</span>
+              </div>
+              <div class="flex items-center justify-between rounded-2xl dm-pill px-4 py-2.5">
+                <span class="font-bold">وتيرة عادية</span>
+                <span id="time-normal" class="font-bold">-</span>
+              </div>
+              <div class="flex items-center justify-between rounded-2xl bg-amber-500/15 border border-amber-400/35 px-4 py-2.5">
+                <span class="font-bold">وتيرة بطيئة</span>
+                <span id="time-slow" class="font-bold">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Travel Rules & Mountain Table from User's PPTX -->
+        <div class="lg:col-span-7 space-y-4">
+          <h2 class="text-lg font-bold px-1">قواعد السفر على اليابسة والجبال</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="dm-card rounded-[24px] p-5">
+              <h3 class="font-extrabold text-base mb-2">🚶 السفر على اليابسة</h3>
+              <ul class="space-y-1.5 text-sm opacity-90 leading-relaxed">
+                <li>• <strong>السفر السريع:</strong> ينقص الملاحظة الكامنة بمقدار <strong>5</strong>.</li>
+                <li>• <strong>السفر ببطء:</strong> يمكن للشخصيات التسلل.</li>
+                <li>• <strong>الزلاجة أو التشوكوبو:</strong> لا يمكن زيادة السرعة عن الطبيعي.</li>
+                <li>• <strong>تجاوز 8 ساعات سفر:</strong> رمية إنقاذ تحمل ضد <strong>DC 10</strong> (+1 لكل ساعة إضافية) أو يصاب بمستوى من الإرهاق.</li>
+              </ul>
+            </div>
+
+            <div class="dm-card rounded-[24px] p-5">
+              <h3 class="font-extrabold text-base mb-2">⛺ الراحة والطعام والماء</h3>
+              <ul class="space-y-1.5 text-sm opacity-90 leading-relaxed">
+                <li>• <strong>أيام بدون راحة طويلة:</strong> (3 + التحمل) أيام؛ كل يوم إضافي يتطلب إنقاذ تحمل ضد <strong>DC 10</strong> (+5 لكل يوم آخر) أو يصاب بمستوى إرهاق.</li>
+                <li>• <strong>أيام بدون طعام وماء:</strong> (3 + التحمل) أيام؛ نفس قاعدة الإنقاذ والإرهاق أعلاه.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="dm-card rounded-[24px] p-5">
+            <h3 class="font-extrabold text-base mb-2">🏔️ السفر على الجبال</h3>
+            <p class="text-xs sm:text-sm opacity-85 mb-3 leading-relaxed">
+              في نهاية كل ساعة يقود فيها القائد الرحلة يجري رمية <strong>حكمة (نجاة) ضد DC 15</strong>: عند الفشل تضيع ساعة في طريق مسدود، وإذا كانت النتيجة <strong>10 أو أقل</strong> تقع المجموعة في انهيار جليدي يرجعهم.
+            </p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-center border-collapse">
+                <thead>
+                  <tr class="border-b" style="border-color: var(--border-soft);">
+                    <th class="py-2 text-right">طريقة السفر</th>
+                    <th class="py-2">بطيء / ساعة</th>
+                    <th class="py-2">طبيعي / ساعة</th>
+                    <th class="py-2">سريع / ساعة</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y" style="border-color: var(--border-soft);">
+                  <tr>
+                    <td class="py-2 text-right font-bold">زلاجة كلاب</td>
+                    <td>⅓ مايل (536 م)</td>
+                    <td>½ مايل (805 م)</td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 text-right font-bold">تشوكوبو</td>
+                    <td>⅓ مايل (536 م)</td>
+                    <td>½ مايل (805 م)</td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 text-right font-bold">على الأقدام (بحذاء ثلج)</td>
+                    <td>⅙ مايل (268 م)</td>
+                    <td>¼ مايل (402 م)</td>
+                    <td>⅓ مايل (536 م)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 text-right font-bold">على الأقدام (بدون حذاء ثلج)</td>
+                    <td>⅟₁₂ مايل (134 م)</td>
+                    <td>⅛ مايل (201 م)</td>
+                    <td>⅙ مايل (268 م)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========== TAB 4: الجو (WEATHER) ========== -->
+    <section id="tab-weather" class="tab-section hidden animate-fade">
+      <div class="max-w-4xl mx-auto">
+        <div class="dm-card rounded-[30px] p-6 sm:p-8 text-center mb-6">
+          <div id="weather-icon" class="text-6xl mb-3">☀️</div>
+          <h2 id="weather-title" class="text-3xl font-extrabold mb-2">صحو ومعتدل</h2>
+          <p id="weather-note" class="opacity-85 text-base sm:text-lg max-w-xl mx-auto mb-6">
+            رؤية واضحة وأجواء مناسبة للسفر دون أي تأثيرات إضافية.
+          </p>
+
+          <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto mb-6">
+            <div class="rounded-2xl dm-pill p-3">
+              <div class="text-xs opacity-70">الحرارة</div>
+              <div id="weather-temp" class="text-sm sm:text-base font-bold mt-0.5">معتدلة</div>
+            </div>
+            <div class="rounded-2xl dm-pill p-3">
+              <div class="text-xs opacity-70">الرياح</div>
+              <div id="weather-wind" class="text-sm sm:text-base font-bold mt-0.5">خفيفة</div>
+            </div>
+            <div class="rounded-2xl dm-pill p-3">
+              <div class="text-xs opacity-70">الرؤية</div>
+              <div id="weather-vis" class="text-sm sm:text-base font-bold mt-0.5">واضحة</div>
+            </div>
+          </div>
+
+          <button onclick="randomWeather()"
+            class="btn-accent rounded-full font-extrabold px-7 py-2.5 shadow-lg hover:opacity-90 transition">
+            🎲 توليد جو عشوائي
+          </button>
+        </div>
+
+        <h3 class="text-sm font-bold opacity-80 mb-3 px-1">اختر حالة الجو يدوياً:</h3>
+        <div id="weather-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= BOTTOM NAVIGATION BAR ================= -->
+  <nav class="bottom-nav fixed bottom-0 left-0 right-0 z-40 px-4 sm:px-8 pt-6">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      
+      <!-- Main 4 Tabs -->
+      <div class="flex items-center gap-2 sm:gap-5">
+        <!-- 1. الحالات -->
+        <button data-tab="conditions" onclick="switchTab('conditions')" title="الحالات"
+          class="nav-btn w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center">
+          <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <circle cx="12" cy="5" r="2.2"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 21v-6l-2-2V9a2 2 0 012-2h6a2 2 0 012 2v4l-2 2v6M12 11v10"/>
+          </svg>
+        </button>
+
+        <!-- 2. الترحال -->
+        <button data-tab="travel" onclick="switchTab('travel')" title="الترحال"
+          class="nav-btn w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center">
+          <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <polygon points="10,10 16,8 14,14 8,16"/>
+          </svg>
+        </button>
+
+        <!-- 3. الجو -->
+        <button data-tab="weather" onclick="switchTab('weather')" title="الجو"
+          class="nav-btn w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center">
+          <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m4.24 1.76l-1.41 1.41M21 12h-2M7.76 7.76L6.34 6.34"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.5 19H7a4 4 0 01-.8-7.92A5.5 5.5 0 0116.8 9.5a3.5 3.5 0 01.7 9.5z"/>
+          </svg>
+        </button>
+
+        <!-- 4. المتجر -->
+        <button data-tab="shop" onclick="switchTab('shop')" title="المتجر"
+          class="nav-btn active w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center">
+          <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.4 10.2a2 2 0 002 1.6h8.2a2 2 0 002-1.6L21 7H6"/>
+            <circle cx="9.5" cy="19" r="1.4" fill="currentColor"/>
+            <circle cx="17.5" cy="19" r="1.4" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Left side (3 dots menu): Data Management / Offline Backup -->
+      <button onclick="openDataModal()" title="إدارة البيانات والنسخ الاحتياطي"
+        class="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition hover:opacity-80"
+        style="color: var(--text-main);">
+        <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="currentColor" viewBox="0 0 24 24">
+          <circle cx="12" cy="5" r="2"/>
+          <circle cx="12" cy="12" r="2"/>
+          <circle cx="12" cy="19" r="2"/>
+        </svg>
+      </button>
+
+    </div>
+  </nav>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- 1. Linked Condition Quick Popup -->
+  <div id="modal-cond-popup" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('modal-cond-popup')">
+    <div class="dm-card rounded-[28px] max-w-md w-full p-6 animate-fade border border-amber-400/50" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b" style="border-color: var(--border-soft);">
+        <h3 id="popup-cond-title" class="text-xl font-extrabold text-amber-400"></h3>
+        <button onclick="closeModal('modal-cond-popup')" class="w-8 h-8 rounded-full dm-pill flex items-center justify-center">✕</button>
+      </div>
+      <p id="popup-cond-desc" class="leading-relaxed text-base whitespace-pre-line"></p>
+    </div>
+  </div>
+
+  <!-- 2. Add/Edit Shop Item Modal -->
+  <div id="modal-shop-item" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('modal-shop-item')">
+    <div class="dm-card rounded-[28px] max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto animate-fade" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4 pb-2 border-b" style="border-color: var(--border-soft);">
+        <h3 id="shop-modal-heading" class="text-xl font-bold">إضافة غرض جديد</h3>
+        <button onclick="closeModal('modal-shop-item')" class="w-8 h-8 rounded-full dm-pill">✕</button>
+      </div>
+
+      <form id="form-shop-item" onsubmit="saveShopItem(event)" class="space-y-3.5">
+        <input type="hidden" id="edit-item-id" />
+        <div>
+          <label class="block text-xs opacity-75 mb-1">اسم الغرض *</label>
+          <input id="input-item-name" required type="text"
+            class="w-full rounded-xl dm-pill px-3.5 py-2 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs opacity-75 mb-1">المتجر / التصنيف *</label>
+          <select id="input-item-cat"
+            class="w-full rounded-xl dm-pill px-3.5 py-2 focus:outline-none">
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs opacity-75 mb-1">السعر (ذهب / فضة / نحاس)</label>
+            <div class="flex gap-1.5">
+              <input id="input-item-price-num" type="text" placeholder="10"
+                class="w-2/3 rounded-xl dm-pill px-3 py-2 focus:outline-none" />
+              <select id="input-item-currency" class="w-1/3 rounded-xl dm-pill px-2 py-2 text-xs font-bold focus:outline-none">
+                <option value="ذهب">ذهب</option>
+                <option value="فضة">فضة</option>
+                <option value="نحاس">نحاس</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs opacity-75 mb-1">الوزن بالكيلوجرام (kg)</label>
+            <input id="input-item-weight" type="text" placeholder="1 kg"
+              class="w-full rounded-xl dm-pill px-3.5 py-2 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs opacity-75 mb-1">الوصف والشرح *</label>
+          <textarea id="input-item-desc" required rows="4"
+            class="w-full rounded-xl dm-pill px-3.5 py-2 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-shop-item')" class="rounded-full px-4 py-2 text-sm opacity-80">إلغاء</button>
+          <button type="submit" class="btn-accent rounded-full font-bold px-6 py-2 text-sm">حفظ الغرض</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Add/Edit Condition Modal -->
+  <div id="modal-cond-edit" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('modal-cond-edit')">
+    <div class="dm-card rounded-[28px] max-w-md w-full p-6 animate-fade" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4 pb-2 border-b" style="border-color: var(--border-soft);">
+        <h3 class="text-xl font-bold">إضافة حالة جديدة</h3>
+        <button onclick="closeModal('modal-cond-edit')" class="w-8 h-8 rounded-full dm-pill">✕</button>
+      </div>
+      <form onsubmit="saveCondition(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs opacity-75 mb-1">اسم الحالة (عربي) *</label>
+          <input id="input-cond-name" required type="text"
+            class="w-full rounded-xl dm-pill px-3.5 py-2 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs opacity-75 mb-1">الرمز (إيموجي بسيط)</label>
+          <input id="input-cond-icon" type="text" value="✨"
+            class="w-full rounded-xl dm-pill px-3.5 py-2 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs opacity-75 mb-1">الشرح المختصر *</label>
+          <textarea id="input-cond-desc" required rows="3"
+            class="w-full rounded-xl dm-pill px-3.5 py-2 focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-cond-edit')" class="rounded-full px-4 py-2 text-sm opacity-80">إلغاء</button>
+          <button type="submit" class="btn-accent rounded-full font-bold px-6 py-2 text-sm">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Theme & Custom Color Picker Modal -->
+  <div id="modal-theme" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('modal-theme')">
+    <div class="dm-card rounded-[28px] max-w-md w-full p-6 animate-fade" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4 pb-2 border-b" style="border-color: var(--border-soft);">
+        <h3 class="text-xl font-bold">🎨 تخصيص الألوان والمظهر</h3>
+        <button onclick="closeModal('modal-theme')" class="w-8 h-8 rounded-full dm-pill">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Quick Mode Switch -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="applyPresetTheme('dark')" class="dm-pill rounded-2xl py-2.5 font-bold text-sm flex items-center justify-center gap-2">
+            <span>🌙 الوضع الليلي</span>
+          </button>
+          <button onclick="applyPresetTheme('light')" class="dm-pill rounded-2xl py-2.5 font-bold text-sm flex items-center justify-center gap-2">
+            <span>☀️ الوضع النهاري</span>
+          </button>
+        </div>
+
+        <!-- Custom Color Inputs -->
+        <div class="space-y-3 pt-2 border-t" style="border-color: var(--border-soft);">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-bold">لون الخلفية الأساسي</label>
+            <input type="color" id="pick-bg-primary" value="#13282a" oninput="updateCustomColor()" class="w-10 h-9 rounded-lg cursor-pointer border-0 bg-transparent" />
+          </div>
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-bold">لون البطاقات</label>
+            <input type="color" id="pick-card-bg" value="#586567" oninput="updateCustomColor()" class="w-10 h-9 rounded-lg cursor-pointer border-0 bg-transparent" />
+          </div>
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-bold">لون النصوص</label>
+            <input type="color" id="pick-text-main" value="#f3f7f7" oninput="updateCustomColor()" class="w-10 h-9 rounded-lg cursor-pointer border-0 bg-transparent" />
+          </div>
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-bold">اللون المميز (الأزرار والعنوان)</label>
+            <input type="color" id="pick-accent" value="#ffffff" oninput="updateCustomColor()" class="w-10 h-9 rounded-lg cursor-pointer border-0 bg-transparent" />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t flex justify-between gap-2" style="border-color: var(--border-soft);">
+          <button onclick="applyPresetTheme('dark')" class="rounded-full px-4 py-2 text-xs dm-pill font-bold">إعادة الافتراضي</button>
+          <button onclick="closeModal('modal-theme')" class="btn-accent rounded-full px-6 py-2 text-sm font-bold">تم</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Data Management / Offline Backup Modal (3 Dots Menu) -->
+  <div id="modal-data" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('modal-data')">
+    <div class="dm-card rounded-[28px] max-w-md w-full p-6 animate-fade" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4 pb-2 border-b" style="border-color: var(--border-soft);">
+        <h3 class="text-xl font-bold">إدارة البيانات (أوفلاين)</h3>
+        <button onclick="closeModal('modal-data')" class="w-8 h-8 rounded-full dm-pill">✕</button>
+      </div>
+
+      <p class="text-xs opacity-80 mb-4 leading-relaxed">
+        جميع تعديلاتك وإضافاتك وألوانك تُحفظ تلقائياً في جهازك. استخدم الخيارات أدناه لنقل بياناتك بين الآيباد والكمبيوتر والجوال أو استيراد قائمة أغراض من إكسل (CSV).
+      </p>
+
+      <div class="space-y-2.5">
+        <button onclick="exportBackupJSON()"
+          class="btn-accent w-full rounded-2xl font-bold py-2.5 px-4 text-sm transition flex items-center justify-center gap-2">
+          <span>⬇️ تصدير نسخة احتياطية كاملة (JSON)</span>
+        </button>
+
+        <label class="w-full rounded-2xl dm-pill font-bold py-2.5 px-4 text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>⬆️ استيراد نسخة احتياطية (JSON)</span>
+          <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+        </label>
+
+        <label class="w-full rounded-2xl bg-emerald-500/20 border border-emerald-400/40 font-bold py-2.5 px-4 text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>📊 استيراد أغراض متجر من إكسل (CSV)</span>
+          <input type="file" accept=".csv" class="hidden" onchange="importCSV(event)" />
+        </label>
+
+        <p class="text-[11px] opacity-65 text-center pt-1">
+          ترتيب أعمدة CSV: الاسم، التصنيف، السعر (ذهب/فضة/نحاس)، الوزن (kg)، الوصف
+        </p>
+
+        <div class="pt-3 border-t" style="border-color: var(--border-soft);">
+          <button onclick="resetToDefaults()"
+            class="w-full rounded-2xl bg-rose-500/20 border border-rose-400/40 text-rose-300 hover:bg-rose-500/35 font-bold py-2 text-xs transition">
+            إعادة البيانات الافتراضية الكاملة
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="btn-accent fixed top-20 left-1/2 -translate-x-1/2 z-[60] hidden rounded-full font-bold text-sm px-5 py-2 shadow-xl"></div>
+
+  <!-- ================= APPLICATION LOGIC ================= -->
+  <script>
+    const STORAGE_KEY = 'arabic_dm_screen_v2_kg_gold';
+    const THEME_KEY = 'arabic_dm_screen_theme_v1';
+    const TAB_ORDER = ['conditions', 'travel', 'weather', 'shop'];
+    const TAB_TITLES = {
+      shop: 'متجر',
+      conditions: 'الحالات',
+      travel: 'الترحال',
+      weather: 'الجو'
+    };
+
+    const SHOP_CATEGORIES = [
+      'عدة المغامر والإضاءة',
+      'الحدادة: الأسلحة والذخيرة',
+      'الملابس والجلود والدروع',
+      'الترياقات والخيمياء',
+      'الحزم الجاهزة'
+    ];
+
+    // All prices strictly in (ذهب / فضة / نحاس) and all weights strictly in (kg)
+    const DEFAULT_ITEMS = [
+      // 1. عدة المغامر والإضاءة
+      { id: 1, category: 'عدة المغامر والإضاءة', name: 'معداد "الآلة الحاسبة"', weight: '1 kg', price: '2 ذهب', svg: 'abacus', desc: 'آلة حاسبة قديمة تُستخدم لإجراء العمليات الحسابية السريعة في الأسواق والتجارة.' },
+      { id: 2, category: 'عدة المغامر والإضاءة', name: 'حقيبة كرات صغيرة (1000 كرة)', weight: '1 kg', price: '1 ذهب', desc: 'حقيبة صغيرة فيها «١٠٠٠» كرة حديدية صغيرة. «كفعل» يمكنك رمي الكرات على الأرض لتغطي مربع قطره ١٠ قدم. «أي كائن» يمر من هذه المنطقة يجب عليه رمي «إنقاذ خفة» ضد «DC 10»، عند فشله يسقط بالأرض.\n\nالكائنات التي تمر من المنطقة بنصف سرعتها لا تحتاج إلى رمية إنقاذ.' },
+      { id: 3, category: 'عدة المغامر والإضاءة', name: 'برميل', weight: '35 kg', price: '2 ذهب', desc: 'برميل خشبي قوي يتسع لحوالي 151 لتر (40 kg من المعدات).' },
+      { id: 4, category: 'عدة المغامر والإضاءة', name: 'دلو', weight: '1 kg', price: '5 نحاس', desc: 'دلو خشبي أو جلدي يتسع لحوالي 11 لتر (7.5 kg من المعدات).' },
+      { id: 5, category: 'عدة المغامر والإضاءة', name: 'جرس', weight: '0 kg', price: '1 ذهب', desc: 'جرس معدني صغير يصدر رنيناً واضحاً عند هزه، مفيد للإنذار المبكر أو لفت الانتباه.' },
+      { id: 6, category: 'عدة المغامر والإضاءة', name: 'جرس 12 ساعة', weight: '0 kg', price: '1 ذهب', desc: 'أداة تنبيه يدوية مخصصة لتنبيه الحراس أو تحديد نوبات الحراسة الليلية.' },
+      { id: 7, category: 'عدة المغامر والإضاءة', name: 'بكرة ورافعة', weight: '2.5 kg', price: '1 ذهب', desc: 'مجموعة بكرات بكابل وخطاف في نهايتها لرفع الأشياء. تسمح لك برفع ما يصل إلى أربعة أضعاف الوزن الذي يمكنك حمله بشكل طبيعي.' },
+      { id: 8, category: 'عدة المغامر والإضاءة', name: 'كالتوبرس مسامير نجمية (20 قطعة)', weight: '1 kg', price: '1 ذهب', desc: 'كفعل يمكنك إسقاط هذه المسامير النجمية لتغطي مربع قطره 5 قدم. أي كائن يمر من المنطقة يجب عليه رمي إنقاذ خفة (DC 15) أو يتوقف عن الحركة ويأخذ 1 ضرر اختراق وتنخفض حركته إلى 10 أقدام حتى يستعيد نقطة صحة.' },
+      { id: 9, category: 'عدة المغامر والإضاءة', name: 'سلسلة (10 أقدام)', weight: '5 kg', price: '5 ذهب', desc: 'سلسلة حديدية لها 10 نقاط صحة، ويمكن أن تنكسر برمية قوة ناجحة (DC 20).' },
+      { id: 10, category: 'عدة المغامر والإضاءة', name: 'عتلة', weight: '2.5 kg', price: '2 ذهب', desc: 'استخدام العتلة يعطيك الأفضلية عند رمية القوة في الأماكن التي يمكنك استعمالها.' },
+      { id: 11, category: 'عدة المغامر والإضاءة', name: 'خطاف', weight: '2 kg', price: '2 ذهب', desc: 'خطاف معدني متين يُربط بالحبل للمساعدة في التسلق وتثبيته على الأسوار والحواف.' },
+      { id: 12, category: 'عدة المغامر والإضاءة', name: 'مطرقة', weight: '1 kg', price: '1 ذهب', desc: 'مطرقة يدوية متينة لتثبيت الأوتاد أو كسر الأقفال الخشبية البسيطة.' },
+      { id: 13, category: 'عدة المغامر والإضاءة', name: 'إرزبة "مطرقة ضخمة"', weight: '5 kg', price: '2 ذهب', desc: 'مطرقة ثقيلة كبيرة تُستخدم لتحطيم الجدران الضعيفة والأبواب الموصدة.' },
+      { id: 14, category: 'عدة المغامر والإضاءة', name: 'ساعة رملية', weight: '0.5 kg', price: '25 ذهب', desc: 'ساعة زجاجية دقيقة لقياس الوقت بالساعات أو الدقائق في الأماكن المظلمة.' },
+      { id: 15, category: 'عدة المغامر والإضاءة', name: 'فخ الصيد', weight: '12.5 kg', price: '5 ذهب', desc: 'حلقة فولاذية مسننة تنغلق بقوة عند الدهس عليها (إنقاذ خفة DC 13 أو 1d4 ضرر اختراق وتثبيت بطول سلسلة 3 أقدام). التحرر يتطلب رمية قوة (DC 13).' },
+      { id: 16, category: 'عدة المغامر والإضاءة', name: 'سلم (10 قدم)', weight: '12.5 kg', price: '1 فضة', desc: 'سلم خشبي متين بطول 10 أقدام لتجاوز الجدران والمنحدرات.' },
+      { id: 17, category: 'عدة المغامر والإضاءة', name: 'قفل', weight: '0.5 kg', price: '10 ذهب', desc: 'يتم توفير مفتاح مع القفل. بدون المفتاح، يمكن لكائن ماهر بأدوات اللصوص فكه برمية خفة (DC 15).' },
+      { id: 18, category: 'عدة المغامر والإضاءة', name: 'عدسة مكبرة', weight: '0 kg', price: '100 ذهب', desc: 'تسمح بإلقاء نظرة فاحصة على الأشياء الصغيرة وتمنح الأفضلية في اختبارات الفحص والتقييم، كما تشعل النار بضوء الشمس خلال 5 دقائق.' },
+      { id: 19, category: 'عدة المغامر والإضاءة', name: 'أصفاد', weight: '3 kg', price: '2 ذهب', desc: 'أصفاد معدنية تقيد كائن صغير أو متوسط (15 نقطة صحة). الهروب يتطلب خفة (DC 20) وكسرها قوة (DC 20) أو فتح قفلها بأدوات اللصوص (DC 15).' },
+      { id: 20, category: 'عدة المغامر والإضاءة', name: 'مرآة معدنية', weight: '0.25 kg', price: '5 ذهب', desc: 'مرآة فولاذية مصقولة مثالية لمراقبة الزوايا أو عكس الضوء في الأنفاق.' },
+      { id: 21, category: 'عدة المغامر والإضاءة', name: 'حبل القنب (50 قدم)', weight: '5 kg', price: '1 ذهب', desc: 'حبل قوي مصنوع من القنب، له نقطتا صحة ويمكن قطعه برمية قوة (DC 17).' },
+      { id: 22, category: 'عدة المغامر والإضاءة', name: 'حبل الحرير (50 قدم)', weight: '2.5 kg', price: '10 ذهب', desc: 'حبل حريري خفيف ومتين، له نقطتا صحة ويمكن قطعه برمية قوة (DC 17).' },
+      { id: 23, category: 'عدة المغامر والإضاءة', name: 'رام متنقل', weight: '17.5 kg', price: '4 ذهب', desc: 'جذع قوي ذو طرف صلب لكسر الأبواب؛ يمنحك +4 إضافية لرمية القوة، وأفضلية إذا ساعدك شخص آخر.' },
+      { id: 24, category: 'عدة المغامر والإضاءة', name: 'منظار', weight: '0.5 kg', price: '1000 ذهب', desc: 'يتم تكبير الأشياء التي تُعرض من خلال المنظار إلى ضعف حجمها.' },
+      { id: 25, category: 'عدة المغامر والإضاءة', name: 'شمعة', weight: '0 kg', price: '1 نحاس', desc: 'لمدة ساعة، تضيء 5 أقدام بضوء ساطع و5 أقدام أخرى بضوء خافت.' },
+      { id: 26, category: 'عدة المغامر والإضاءة', name: 'مشعل', weight: '0.5 kg', price: '1 نحاس', desc: 'لمدة ساعة، يضيء 20 قدم بضوء ساطع و20 قدم بضوء خافت. يسبب 1 ضرر ناري عند الهجوم به وهو مشتعل.' },
+      { id: 27, category: 'عدة المغامر والإضاءة', name: 'فانوس', weight: '1 kg', price: '10 ذهب', desc: 'يضيء 60 قدم بضوء ساطع و60 قدم بضوء خافت. يحتاج دورق زيت واحد ليعمل 6 ساعات.' },
+      { id: 28, category: 'عدة المغامر والإضاءة', name: 'فانوس ذو غطاء', weight: '1 kg', price: '5 ذهب', desc: 'يضيء 30 قدم بضوء ساطع و30 قدم بضوء خافت لمدة 6 ساعات بدورق زيت. كفعل يمكنك خفض الغطاء لتقليل الضوء إلى 5 أقدام خافتة.' },
+      { id: 29, category: 'عدة المغامر والإضاءة', name: 'عدة متسلق', weight: '11 kg', price: '25 ذهب', desc: 'تحتوي على وتد وحذاء وقفازات وحزام خاص للتسلق؛ تثبت نفسك كفعل فلا تسقط أكثر من 25 قدماً من نقطة التثبيت.' },
+      { id: 30, category: 'عدة المغامر والإضاءة', name: 'عدة علاج', weight: '1 kg', price: '5 ذهب', desc: 'كيس جلدي به ضمادات ومراهم وجبائر (10 استخدامات). كفعل تجعل كائناً نقاط صحته 0 في حالة مستقرة دون رمية حكمة.' },
+      { id: 31, category: 'عدة المغامر والإضاءة', name: 'مؤونة طعام (يوم واحد)', weight: '1 kg', price: '5 فضة', desc: 'أطعمة جافة مناسبة للسفر الطويل تشمل المعلبات والفواكه المجففة والبسكويت والمكسرات.' },
+      { id: 32, category: 'عدة المغامر والإضاءة', name: 'قربة ماء', weight: '2.5 kg', price: '2 فضة', desc: 'قربة جلدية لحفظ الماء تتسع لحوالي 2 لتر.' },
+
+      // 2. الحدادة: الأسلحة والذخيرة (تم تحويل كل lb إلى kg وكل gp/sp/cp إلى ذهب/فضة/نحاس)
+      { id: 40, category: 'الحدادة: الأسلحة والذخيرة', name: 'خنجر', weight: '0.5 kg', price: '2 ذهب', desc: 'سلاح بسيط قريب المدى | الضرر: 1d4 اختراق | الخصائص: براعة، خفيف، رمي (20/60 قدم).' },
+      { id: 41, category: 'الحدادة: الأسلحة والذخيرة', name: 'هراوة', weight: '1 kg', price: '1 فضة', desc: 'سلاح بسيط قريب المدى | الضرر: 1d4 تحطيم | الخصائص: خفيف.' },
+      { id: 42, category: 'الحدادة: الأسلحة والذخيرة', name: 'فأس يدوي', weight: '1 kg', price: '5 ذهب', desc: 'سلاح بسيط قريب المدى | الضرر: 1d6 تمزيق | الخصائص: خفيف، رمي (20/60 قدم).' },
+      { id: 43, category: 'الحدادة: الأسلحة والذخيرة', name: 'جافلين (رمح خفيف)', weight: '1 kg', price: '5 فضة', desc: 'سلاح بسيط قريب المدى | الضرر: 1d6 اختراق | الخصائص: رمي (30/120 قدم).' },
+      { id: 44, category: 'الحدادة: الأسلحة والذخيرة', name: 'صولجان', weight: '2 kg', price: '5 ذهب', desc: 'سلاح بسيط قريب المدى | الضرر: 1d6 تحطيم.' },
+      { id: 45, category: 'الحدادة: الأسلحة والذخيرة', name: 'رمح', weight: '1.5 kg', price: '1 ذهب', desc: 'سلاح بسيط قريب المدى | الضرر: 1d6 اختراق | الخصائص: رمي (20/60 قدم)، متعدد (1d8).' },
+      { id: 46, category: 'الحدادة: الأسلحة والذخيرة', name: 'فأس الحرب', weight: '2 kg', price: '10 ذهب', desc: 'سلاح قتالي قريب المدى | الضرر: 1d8 تمزيق | الخصائص: متعدد (1d10).' },
+      { id: 47, category: 'الحدادة: الأسلحة والذخيرة', name: 'السيف الطويل', weight: '1.5 kg', price: '15 ذهب', desc: 'سلاح قتالي قريب المدى | الضرر: 1d8 تمزيق | الخصائص: متعدد (1d10).' },
+      { id: 48, category: 'الحدادة: الأسلحة والذخيرة', name: 'السيف العظيم', weight: '3 kg', price: '50 ذهب', desc: 'سلاح قتالي قريب المدى | الضرر: 2d6 تمزيق | الخصائص: ثقيل، يدين.' },
+      { id: 49, category: 'الحدادة: الأسلحة والذخيرة', name: 'الفأس العظيم', weight: '3.5 kg', price: '30 ذهب', desc: 'سلاح قتالي قريب المدى | الضرر: 1d12 تمزيق | الخصائص: ثقيل، يدين.' },
+      { id: 50, category: 'الحدادة: الأسلحة والذخيرة', name: 'سيميتار (سيف معقوف)', weight: '1.5 kg', price: '25 ذهب', desc: 'سلاح قتالي قريب المدى | الضرر: 1d6 تمزيق | الخصائص: براعة، خفيف.' },
+      { id: 51, category: 'الحدادة: الأسلحة والذخيرة', name: 'سيميتار ذو النصلين', weight: '3 kg', price: '100 ذهب', desc: 'سلاح قتالي | الضرر: 2d4 تمزيق | الخصائص: خاص، يدين (يمكن الهجوم بفعل إضافي لضرر 1d4 تمزيق).' },
+      { id: 52, category: 'الحدادة: الأسلحة والذخيرة', name: 'ريبير (سيف المبارزة)', weight: '1 kg', price: '25 ذهب', desc: 'سلاح قتالي قريب المدى | الضرر: 1d8 اختراق | الخصائص: براعة.' },
+      { id: 53, category: 'الحدادة: الأسلحة والذخيرة', name: 'السيف القصير', weight: '1 kg', price: '10 ذهب', desc: 'سلاح قتالي قريب المدى | الضرر: 1d6 اختراق | الخصائص: براعة، خفيف.' },
+      { id: 54, category: 'الحدادة: الأسلحة والذخيرة', name: 'مطرقة الحرب', weight: '1 kg', price: '15 ذهب', desc: 'سلاح قتالي قريب المدى | الضرر: 1d8 تحطيم | الخصائص: متعدد (1d10).' },
+      { id: 55, category: 'الحدادة: الأسلحة والذخيرة', name: 'قوس قصير', weight: '1 kg', price: '25 ذهب', desc: 'سلاح بسيط بعيد المدى | الضرر: 1d6 اختراق | الخصائص: ذخيرة (80/320 قدم)، بيدين.' },
+      { id: 56, category: 'الحدادة: الأسلحة والذخيرة', name: 'قوس طويل', weight: '1 kg', price: '50 ذهب', desc: 'سلاح فنون قتال بعيد المدى | الضرر: 1d8 اختراق | الخصائص: ذخيرة (150/600 قدم)، ثقيل، يدين.' },
+      { id: 57, category: 'الحدادة: الأسلحة والذخيرة', name: 'نشاب خفيف', weight: '2.5 kg', price: '25 ذهب', desc: 'سلاح بسيط بعيد المدى | الضرر: 1d8 اختراق | الخصائص: ذخيرة (80/320 قدم)، حشو، بيدين.' },
+      { id: 58, category: 'الحدادة: الأسلحة والذخيرة', name: 'نشاب ثقيل', weight: '9 kg', price: '50 ذهب', desc: 'سلاح فنون قتال بعيد المدى | الضرر: 1d10 اختراق | الخصائص: ذخيرة (100/400 قدم)، ثقيل، حشو، يدين.' },
+      { id: 59, category: 'الحدادة: الأسلحة والذخيرة', name: 'بِستول (مسدس عصر النهضة)', weight: '1.5 kg', price: '250 ذهب', desc: 'سلاح ناري | الضرر: 1d10 اختراق | الخصائص: ذخيرة (30/90 قدم)، حشو.' },
+      { id: 60, category: 'الحدادة: الأسلحة والذخيرة', name: 'موسكت (بندقية)', weight: '5 kg', price: '500 ذهب', desc: 'سلاح ناري | الضرر: 1d12 اختراق | الخصائص: ذخيرة (40/120 قدم)، حشو، يدين.' },
+      { id: 61, category: 'الحدادة: الأسلحة والذخيرة', name: 'أسهم (20 سهم)', weight: '0.5 kg', price: '1 ذهب', desc: 'حزمة من 20 سهماً للأقواس.' },
+      { id: 62, category: 'الحدادة: الأسلحة والذخيرة', name: 'قنبلة', weight: '0.5 kg', price: '150 ذهب', desc: 'كفعل تُشعل وتُرمى حتى 60 قدماً. كل كائن ضمن 5 أقدام يرمي إنقاذ خفة (DC 12) أو يأخذ 3d6 ضرر ناري.' },
+      { id: 63, category: 'الحدادة: الأسلحة والذخيرة', name: 'طلاء سلاح بالفضة', weight: '0 kg', price: '100 ذهب', desc: 'طلاء سلاح واحد أو 10 قطع ذخيرة بالفضة لمواجهة الوحوش المقاومة للأسلحة غير السحرية.' },
+
+      // 3. الملابس والجلود والدروع (تم تحويل كل lb إلى kg وكل gp إلى ذهب)
+      { id: 70, category: 'الملابس والجلود والدروع', name: 'ملابس عامية', weight: '1 kg', price: '5 فضة', desc: 'ملابس يومية بسيطة وعملية.' },
+      { id: 71, category: 'الملابس والجلود والدروع', name: 'روب أو ثوب', weight: '2 kg', price: '1 ذهب', desc: 'ثوب طويل مناسب للعلماء والسحرة والكهنة.' },
+      { id: 72, category: 'الملابس والجلود والدروع', name: 'ملابس رحالة', weight: '2 kg', price: '2 ذهب', desc: 'ملابس متينة ومريحة مصممة للسفر الطويل.' },
+      { id: 73, category: 'الملابس والجلود والدروع', name: 'ملابس مفصلة', weight: '2 kg', price: '5 ذهب', desc: 'ملابس أنيقة مخيطة بعناية.' },
+      { id: 74, category: 'الملابس والجلود والدروع', name: 'ملابس راقية', weight: '3 kg', price: '15 ذهب', desc: 'ملابس فاخرة تليق بالنبلاء والتجار الأثرياء.' },
+      { id: 75, category: 'الملابس والجلود والدروع', name: 'حقيبة ظهر', weight: '2.5 kg', price: '2 ذهب', desc: 'حقيبة جلدية متينة تحمل حتى 15 kg من المعدات.' },
+      { id: 76, category: 'الملابس والجلود والدروع', name: 'معطف مبطن (درع خفيف)', weight: '4 kg', price: '5 ذهب', desc: 'الدرع (AC): 11 + خفة | رمية التسلل: الأسوأ.' },
+      { id: 77, category: 'الملابس والجلود والدروع', name: 'درع جلد (درع خفيف)', weight: '5 kg', price: '10 ذهب', desc: 'الدرع (AC): 11 + خفة | مرن وخفيف.' },
+      { id: 78, category: 'الملابس والجلود والدروع', name: 'درع جلد مرصع (درع خفيف)', weight: '6.5 kg', price: '45 ذهب', desc: 'الدرع (AC): 12 + خفة | جلد مقوّى بمسامير معدنية.' },
+      { id: 79, category: 'الملابس والجلود والدروع', name: 'درع فرو (درع متوسط)', weight: '6 kg', price: '10 ذهب', desc: 'الدرع (AC): 12 + خفة (بحد أقصى 2).' },
+      { id: 80, category: 'الملابس والجلود والدروع', name: 'قميص سلاسل (درع متوسط)', weight: '10 kg', price: '50 ذهب', desc: 'الدرع (AC): 13 + خفة (بحد أقصى 2).' },
+      { id: 81, category: 'الملابس والجلود والدروع', name: 'درع حراشف (درع متوسط)', weight: '22.5 kg', price: '50 ذهب', desc: 'الدرع (AC): 14 + خفة (بحد أقصى 2) | رمية التسلل: الأسوأ.' },
+      { id: 82, category: 'الملابس والجلود والدروع', name: 'درع صفيحة الصدر (درع متوسط)', weight: '10 kg', price: '400 ذهب', desc: 'الدرع (AC): 14 + خفة (بحد أقصى 2) | لا يؤثر سلباً على التسلل.' },
+      { id: 83, category: 'الملابس والجلود والدروع', name: 'درع نصف صفيحة (درع متوسط)', weight: '20 kg', price: '750 ذهب', desc: 'الدرع (AC): 15 + خفة (بحد أقصى 2) | رمية التسلل: الأسوأ.' },
+      { id: 84, category: 'الملابس والجلود والدروع', name: 'درع حلقات (درع ثقيل)', weight: '20 kg', price: '30 ذهب', desc: 'الدرع (AC): 14 | رمية التسلل: الأسوأ.' },
+      { id: 85, category: 'الملابس والجلود والدروع', name: 'درع سلاسل (درع ثقيل)', weight: '27.5 kg', price: '75 ذهب', desc: 'الدرع (AC): 16 | يتطلب قوة 13 | رمية التسلل: الأسوأ.' },
+      { id: 86, category: 'الملابس والجلود والدروع', name: 'درع شرائح (درع ثقيل)', weight: '30 kg', price: '200 ذهب', desc: 'الدرع (AC): 17 | يتطلب قوة 15 | رمية التسلل: الأسوأ.' },
+      { id: 87, category: 'الملابس والجلود والدروع', name: 'درع مصفح (درع ثقيل)', weight: '32.5 kg', price: '1500 ذهب', desc: 'الدرع (AC): 18 | يتطلب قوة 15 | رمية التسلل: الأسوأ.' },
+      { id: 88, category: 'الملابس والجلود والدروع', name: 'ترس', weight: '3 kg', price: '10 ذهب', desc: 'يضيف +2 إلى فئة الدرع (AC) عند حمله.' },
+      { id: 89, category: 'الملابس والجلود والدروع', name: 'ترس خشبي', weight: '1.5 kg', price: '10 ذهب', desc: 'يضيف +2 إلى فئة الدرع (AC) عند حمله.' },
+
+      // 4. الترياقات والخيمياء
+      { id: 100, category: 'الترياقات والخيمياء', name: 'ترياق علاج (شائع)', weight: '0.25 kg', price: '50 ذهب', desc: 'كمية التعويض: 2d4 + 2 نقاط صحة عند الشرب.' },
+      { id: 101, category: 'الترياقات والخيمياء', name: 'ترياق علاج الكبير (غير شائع)', weight: '0.25 kg', price: '150 ذهب', desc: 'كمية التعويض: 4d4 + 4 نقاط صحة عند الشرب.' },
+      { id: 102, category: 'الترياقات والخيمياء', name: 'ترياق علاج الفاخر (نادر)', weight: '0.25 kg', price: '450 ذهب', desc: 'كمية التعويض: 8d4 + 8 نقاط صحة عند الشرب.' },
+      { id: 103, category: 'الترياقات والخيمياء', name: 'ترياق علاج الرفيع (نادر جداً)', weight: '0.25 kg', price: '1350 ذهب', desc: 'كمية التعويض: 10d4 + 20 نقاط صحة عند الشرب.' },
+      { id: 104, category: 'الترياقات والخيمياء', name: 'ترياق التسلق (شائع)', weight: '0.25 kg', price: '180 ذهب', desc: 'تكتسب سرعة تسلق تساوي سرعة المشي لمدة ساعة مع رمية القوة الأفضل للتسلق. سائل بطبقات بنية وفضية ورمادية.' },
+      { id: 105, category: 'الترياقات والخيمياء', name: 'ترياق الاستيعاب (شائع)', weight: '0.25 kg', price: '100 ذهب', desc: 'تكتسب تأثير فهم اللغات المنطوقة والمكتوبة لمدة ساعة (دقيقة لكل صفحة).' },
+      { id: 106, category: 'الترياقات والخيمياء', name: 'ترياق راحة اليقظة (شائع)', weight: '0.25 kg', price: '75 ذهب', desc: 'لمدة 8 ساعات: السحر لا يجعلك تنام، ويمكنك البقاء مستيقظاً أثناء الراحة الطويلة مع الاستفادة الكاملة.' },
+      { id: 107, category: 'الترياقات والخيمياء', name: 'ترياق صداقة الحيوان (غير شائع)', weight: '0.25 kg', price: '200 ذهب', desc: 'إلقاء تعويذة صداقة الحيوانات لمدة ساعة (إنقاذ حكمة DC 13 أو يسحر الحيوان 24 ساعة).' },
+      { id: 108, category: 'الترياقات والخيمياء', name: 'ترياق نفثة النار (غير شائع)', weight: '0.25 kg', price: '150 ذهب', desc: 'استخدام فعلك الإضافي لنفث النار حتى 30 قدماً (إنقاذ خفة DC 13 أو 4d6 ضرر ناري) حتى 3 مرات خلال ساعة.' },
+      { id: 109, category: 'الترياقات والخيمياء', name: 'ترياق النمو (غير شائع)', weight: '0.25 kg', price: '270 ذهب', desc: 'تأثير التضخم لمدة 1d4 ساعة: يتضاعف حجمك وتكسب الأفضلية في القوة و+1d4 ضرر إضافي.' },
+      { id: 110, category: 'الترياقات والخيمياء', name: 'ترياق المقاومة (غير شائع)', weight: '0.25 kg', price: '300 ذهب', desc: 'تكتسب مقاومة لنوع ضرر واحد لمدة ساعة (حمض، ثلج، نار، فورس، برق، نايكروتيك، سم، نفسي، مشع، رعد).' },
+      { id: 111, category: 'الترياقات والخيمياء', name: 'ترياق التنفس في الماء (غير شائع)', weight: '0.25 kg', price: '180 ذهب', desc: 'يمكنك التنفس تحت الماء لمدة ساعة كاملة.' },
+      { id: 112, category: 'الترياقات والخيمياء', name: 'ترياق البطولة (نادر)', weight: '0.25 kg', price: '180 ذهب', desc: 'لمدة ساعة تحصل على 10 نقاط صحة مؤقتة وتأثير البركة (+1d4 لرميات الهجوم والإنقاذ) بدون تركيز.' },
+      { id: 113, category: 'الترياقات والخيمياء', name: 'ترياق التقلص (نادر)', weight: '0.25 kg', price: '270 ذهب', desc: 'يتقلص حجمك إلى النصف لمدة 1d4 ساعة دون تركيز.' },
+      { id: 114, category: 'الترياقات والخيمياء', name: 'ترياق شكل الغاز (نادر)', weight: '0.25 kg', price: '300 ذهب', desc: 'تتحول إلى سحابة ضبابية لمدة ساعة بسرعة طيران 10 أقدام ومقاومة للضرر غير السحري.' },
+      { id: 115, category: 'الترياقات والخيمياء', name: 'ترياق الاستبصار (نادر)', weight: '0.25 kg', price: '960 ذهب', desc: 'تكتسب تأثير تعويذة الاستبصار بإنشاء مستشعر غير مرئي على مدى ميل واحد لمدة 10 دقائق.' },
+      { id: 116, category: 'الترياقات والخيمياء', name: 'ترياق الحصانة (نادر)', weight: '0.25 kg', price: '3840 ذهب', desc: 'لدقيقة واحدة بعد شربه لديك مقاومة لجميع أنواع الضرر. سائل يشبه الزئبق.' },
+      { id: 117, category: 'الترياقات والخيمياء', name: 'ترياق الاختفاء (نادر جداً)', weight: '0.25 kg', price: '180 ذهب', desc: 'تصبح غير مرئي لمدة ساعة مع كل ما تحمله، وينتهي التأثير مبكراً إذا هاجمت أو ألقيت تعويذة.' },
+      { id: 118, category: 'الترياقات والخيمياء', name: 'ترياق السرعة (نادر جداً)', weight: '0.25 kg', price: '400 ذهب', desc: 'تتضاعف سرعتك لمدة دقيقة مع +2 لدرعك (AC) وفعل إضافي في كل دور.' },
+      { id: 119, category: 'الترياقات والخيمياء', name: 'ترياق الطيران (نادر جداً)', weight: '0.25 kg', price: '500 ذهب', desc: 'تكتسب سرعة طيران تساوي سرعة المشي لمدة ساعة واحدة.' },
+      { id: 120, category: 'الترياقات والخيمياء', name: 'ترياق الحيوية (نادر جداً)', weight: '0.25 kg', price: '960 ذهب', desc: 'يزيل الإرهاق ويعالج الأمراض والسموم، ويستعيد نرد الصحة كاملاً بعد 24 ساعة.' },
+      { id: 121, category: 'الترياقات والخيمياء', name: 'ترياق قوة العملاق (التلة / الصقيع / النار)', weight: '0.25 kg', price: '250 ذهب', desc: 'تتغير نتيجة القوة لمدة ساعة: التلة (21)، الصقيع/الحجر (23)، النار (25)، السحابة (27)، العاصفة (29).' },
+      { id: 122, category: 'الترياقات والخيمياء', name: 'حمض (قارورة)', weight: '0.5 kg', price: '25 ذهب', desc: 'كفعل ترشه على 5 أقدام أو ترميه 20 قدماً ليسبب 2d6 ضرر حمضي عند الإصابة.' },
+      { id: 123, category: 'الترياقات والخيمياء', name: 'نار الكيميائي', weight: '0.5 kg', price: '50 ذهب', desc: 'قارورة تُرمى حتى 20 قدماً وتسبب 1d4 ضرر ناري في بداية كل دور حتى يطفئها الهدف برمية خفة (DC 10).' },
+      { id: 124, category: 'الترياقات والخيمياء', name: 'مضاد للسم', weight: '0 kg', price: '50 ذهب', desc: 'عند شربه تحصل على الرمية الأفضل في رميات الإنقاذ ضد السم لمدة ساعة.' },
+      { id: 125, category: 'الترياقات والخيمياء', name: 'سم أساسي', weight: '0 kg', price: '100 ذهب', desc: 'يطلي سلاحاً أو 3 ذخائر لمدة دقيقة؛ يسبب 1d4 ضرر سام عند فشل إنقاذ التحمل (DC 10).' },
+      { id: 126, category: 'الترياقات والخيمياء', name: 'ماء خالص', weight: '0.5 kg', price: '25 ذهب', desc: 'يُرمى حتى 20 قدماً ويسبب 2d6 ضرر مشع للشياطين والأموات الأحياء.' },
+
+      // 5. الحزم الجاهزة
+      { id: 140, category: 'الحزم الجاهزة', name: 'حزمة المستكشف', weight: '18 kg', price: '10 ذهب', desc: 'تتضمن: حقيبة ظهر، كيس نوم، طقم أدوات طعام، علبة كبريت، 10 مشاعل، 10 أيام من المؤن، قربة ماء، و50 قدماً من حبل القنب.' },
+      { id: 141, category: 'الحزم الجاهزة', name: 'حزمة الدنجينر', weight: '20 kg', price: '12 ذهب', desc: 'تتضمن: حقيبة ظهر، عتلة، مطرقة، 10 أوتاد، 10 مشاعل، علبة كبريت، 10 أيام من المؤن، قربة ماء، و50 قدماً من حبل القنب.' },
+      { id: 142, category: 'الحزم الجاهزة', name: 'حزمة اللصوص', weight: '15 kg', price: '16 ذهب', desc: 'تتضمن: حقيبة ظهر، حقيبة بها 1000 كرة، 10 أقدام خيط، جرس، 5 شموع، عتلة، مطرقة، 10 أوتاد، فانوس بغطاء، دورقين زيت، 5 أيام مؤن، كبريت، قربة ماء، و50 قدماً حبل قنب.' },
+      { id: 143, category: 'الحزم الجاهزة', name: 'حزمة الكاهن', weight: '12 kg', price: '19 ذهب', desc: 'تتضمن: حقيبة ظهر، بطانية، 10 شموع، علبة كبريت، صندوق صدقات، مكعبين بخور، مبخرة، ثوب، مؤن ليومين، وقربة ماء.' },
+      { id: 144, category: 'الحزم الجاهزة', name: 'حزمة صيادي الوحوش', weight: '19 kg', price: '33 ذهب', desc: 'تتضمن: صندوق، عتلة، مطرقة، 3 أوتاد خشبية، رمز مقدس، دورق ماء خالص، أصفاد، مرآة فولاذية، دورق زيت، كبريت و3 مشاعل.' },
+      { id: 145, category: 'الحزم الجاهزة', name: 'حزمة الدبلوماسيين', weight: '18 kg', price: '39 ذهب', desc: 'تتضمن: صندوق، حقيبتين للخرائط والمخطوطات، ملابس راقية، زجاجة حبر، قلم حبر، مصباح، دورقين زيت، 5 أوراق، قنينة عطر، شمع ختم، وصابون.' },
+      { id: 146, category: 'الحزم الجاهزة', name: 'حزمة الفنان', weight: '14 kg', price: '40 ذهب', desc: 'تتضمن: حقيبة ظهر، كيس نوم، 2 من الأزياء، 5 شموع، 5 أيام من المؤن، قربة ماء، وعدة تنكر.' },
+      { id: 147, category: 'الحزم الجاهزة', name: 'حزمة الباحث', weight: '10 kg', price: '40 ذهب', desc: 'تتضمن: حقيبة ظهر، كتاب عن الثقافات، زجاجة حبر، قلم حبر، 10 أوراق، حقيبة صغيرة من الرمل، وسكين صغير.' }
+    ];
+
+    // 15 Conditions extracted directly from user's DM Screen.pptx
+    const DEFAULT_CONDITIONS = [
+      { id: 'blinded', name: 'العمى', icon: '👁️‍🗨️', desc: 'الكائن الأعمى لا يستطيع الرؤية ويفشل تلقائياً في أي اختبار قدرة يتطلب الرؤية. رمية الهجوم الأفضل ضده، ورمية الهجوم الأسوأ له.' },
+      { id: 'deafened', name: 'الصمم', icon: '🔇', desc: 'الكائن الأصم يكون تحت التأثير التالي:\n• يفشل تلقائياً في أي رمية قدرة تتطلب السمع.' },
+      { id: 'frightened', name: 'الخوف', icon: '😨', desc: 'الكائن الخائف يكون تحت التأثيرات التالية:\n• الرمية الأسوأ في القدرة والهجوم إذا كان مصدر خوفه في مجال رؤيته.\n• لا يمكنه الاقتراب من مصدر خوفه بإرادته.' },
+      { id: 'invisible', name: 'الاختفاء', icon: '👻', desc: 'الكائن المختفي يكون تحت التأثيرات التالية:\n• لا يمكن رؤيته من غير الاعتماد على السحر أو الحواس الخاصة.\n• يمكن اكتشاف موقعه من خلال أي ضوضاء يصدرها أو آثار يتركها.\n• رمية الهجوم الأفضل له، ورمية الهجوم الأسوأ ضده.' },
+      { id: 'paralyzed', name: 'الشلل', icon: '⚡', desc: 'الكائن المشلول يكون تحت التأثيرات التالية:\n• العجز ولا يمكنه أن يتحرك أو يتكلم.\n• يفشل تلقائياً في رمية إنقاذ القوة والخفة.\n• رمية الهجوم الأفضل ضده، وأي مهاجم يصيبه من بعد 5 أقدام منه تُعد ضربة حرجة ضده.' },
+      { id: 'petrified', name: 'التحجر', icon: '🗿', desc: 'الكائن المتحجر يتحول مع أي شيء غير سحري يرتديه إلى مادة صلبة غير حية:\n• العجز، لا يتحرك ولا يتكلم ولا يدرك محيطه، ورمية الهجوم الأفضل ضده.\n• يفشل تلقائياً في إنقاذ القوة والخفة، ويزيد وزنه 10 أضعاف ويتوقف عن الشيخوخة.\n• لديه مقاومة لجميع أنواع الضرر ومحصن من التسمم والأمراض (يبقى السم/المرض متوقفاً حتى ينتهي التحجر).' },
+      { id: 'poisoned', name: 'التسمم', icon: '☠️', desc: 'الكائن المسموم يكون تحت التأثير التالي:\n• الرمية الأسوأ في القدرة والهجوم.' },
+      { id: 'prone', name: 'السقوط', icon: '⬇️', desc: 'الكائن الساقط على الأرض يكون تحت التأثيرات التالية:\n• خياره الوحيد للحركة هو الزحف، إلا إذا قام بالوقوف (يحتاج صرف نصف حركته) وبالتالي تنتهي هذه الحالة.\n• رمية الهجوم الأسوأ له.\n• رمية الهجوم الأفضل ضده إذا كان المهاجم ضمن 5 أقدام، والأسوأ ضده إذا كان أبعد من 5 أقدام.' },
+      { id: 'grappled', name: 'الإمساك', icon: '🤼', desc: 'الكائن الممسوك سرعته صفر ولا يستفيد من أي إضافة لسرعته.\n• تنتهي الحالة إذا أصبح الماسك في حالة العجز أو أبعده تأثير ما.\n• يمكنه استخدام فعله للهروب برمية قوة أو خفة ضد قوة المنافس.' },
+      { id: 'restrained', name: 'التقييد', icon: '⛓️', desc: 'الكائن المقيد يكون تحت التأثيرات التالية:\n• سرعته صفر ولا يستفيد من أي إضافات لسرعته.\n• رمية الهجوم الأسوأ له، ورمية الهجوم الأفضل ضده.\n• له الرمية الأسوأ في رمية إنقاذ الخفة.' },
+      { id: 'charmed', name: 'السحر', icon: '💞', desc: 'الكائن المسحور يكون تحت التأثيرات التالية:\n• لا يمكنه استهداف الشخص الذي سحره بقدرات أو هجمات ضارة.\n• الشخص الذي سحره له الرمية الأفضل في القدرة ليتفاعل معه اجتماعياً.' },
+      { id: 'suffocating', name: 'الاختناق', icon: '💨', desc: 'يمكن للكائن حبس أنفاسه لعدد دقائق يساوي (1 + تحمله) على الأقل 30 ثانية.\n• بعد نفاد الوقت يبقى حياً لعدد جولات يساوي تحمله (على الأقل جولة واحدة)، وفي بداية دوره التالي تنخفض صحته إلى صفر ويحتضر ولا يستقر حتى يتنفس.' },
+      { id: 'incapacitated', name: 'العجز', icon: '⛔', desc: 'الكائن العاجز يكون تحت التأثير التالي:\n• لا يمكنه القيام بالأفعال أو ردود الأفعال.' },
+      { id: 'stunned', name: 'الصدمة', icon: '💫', desc: 'الكائن المصدوم يكون تحت التأثيرات التالية:\n• العجز، لا يمكنه أن يتحرك، يمكنه التحدث لكن حديثه متكسر.\n• يفشل تلقائياً في رميات إنقاذ القوة والخفة.\n• رمية الهجوم الأفضل ضده.' },
+      { id: 'unconscious', name: 'فقدان الوعي', icon: '🌙', desc: 'الكائن فاقد الوعي يكون تحت التأثيرات التالية:\n• العجز، لا يتحرك ولا يتكلم ولا يدرك محيطه، ويسقط في حالة السقوط ويسقط كل ما يمسكه.\n• يفشل تلقائياً في إنقاذ القوة والخفة، ورمية الهجوم الأفضل ضده، وأي إصابة من 5 أقدام تُعد ضربة حرجة.' },
+      { id: 'exhaustion', name: 'الارهاق', icon: '🪫', desc: 'مستويات الإرهاق التراكمية:\n1: رمية المهارات الأسوأ\n2: نصف السرعة\n3: الرمية الأسوأ في الهجوم والإنقاذ\n4: نصف نقاط الصحة القصوى\n5: السرعة تنخفض إلى صفر\n6: الموت' }
+    ];
+
+    const WEATHER_PRESETS = [
+      { id: 'clear', icon: '☀️', title: 'صحو ومعتدل', temp: 'معتدلة', wind: 'خفيفة', vis: 'واضحة', note: 'أجواء صافية مثالية للترحال دون أي عوائق.' },
+      { id: 'cloudy', icon: '⛅', title: 'غائم جزئياً', temp: 'لطيفة', wind: 'متوسطة', vis: 'واضحة', note: 'سماء مغطاة بالغيوم مع نسيم بارد مريح.' },
+      { id: 'rain', icon: '🌧️', title: 'ممطر', temp: 'باردة', wind: 'متوسطة', vis: 'متوسطة', note: 'أرض مبللة، الرؤية تقل قليلاً وصوت المطر يغطي على الحركة.' },
+      { id: 'storm', icon: '⛈️', title: 'عاصفة رعدية', temp: 'باردة', wind: 'قوية', vis: 'محدودة', note: 'أمطار غزيرة ورياح عاتية تصعّب الرماية وسفر القوارب.' },
+      { id: 'fog', icon: '🌫️', title: 'ضباب كثيف', temp: 'باردة', wind: 'ساكنة', vis: 'ضعيفة جداً', note: 'رؤية ضعيفة بعد 30 قدماً، مناسب للأجواء الغامضة والمطاردات.' },
+      { id: 'wind', icon: '💨', title: 'رياح قوية', temp: 'معتدلة', wind: 'قوية جداً', vis: 'جيدة', note: 'هبات رياح قد تطفئ المشاعل وتؤثر على الأسهم الخفيفة.' },
+      { id: 'hot', icon: '🔥', title: 'حار جداً', temp: 'مرتفعة', wind: 'ساخنة', vis: 'واضحة', note: 'حرارة لاهبة تتطلب استهلاكاً مضاعفاً للماء أثناء السفر.' },
+      { id: 'cold', icon: '❄️', title: 'بارد جداً', temp: 'متجمدة', wind: 'باردة', vis: 'جيدة', note: 'برودة شديدة تستلزم ملابس شتوية أو مصدر تدفئة ليلاً.' }
+    ];
+
+    // App State
+    let state = {
+      currentTab: 'shop',
+      activeCategory: SHOP_CATEGORIES[0],
+      selectedItemId: 1,
+      items: [],
+      conditions: [],
+      activeWeatherId: 'clear'
+    };
+
+    // ================= THEME & CUSTOM COLORS =================
+    let themeSettings = {
+      mode: 'dark',
+      bgPrimary: '#13282a',
+      cardBg: '#586567',
+      textMain: '#f3f7f7',
+      accent: '#ffffff'
+    };
+
+    function getContrastText(hex) {
+      const c = hex.replace('#', '');
+      const r = parseInt(c.substring(0, 2), 16) || 0;
+      const g = parseInt(c.substring(2, 4), 16) || 0;
+      const b = parseInt(c.substring(4, 6), 16) || 0;
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.58 ? '#13282a' : '#ffffff';
+    }
+
+    function applyThemeVariables() {
+      const root = document.documentElement;
+      document.body.classList.toggle('light-theme', themeSettings.mode === 'light');
+      document.getElementById('btn-theme-mode').textContent = themeSettings.mode === 'light' ? '🌙' : '☀️';
+
+      root.style.setProperty('--bg-primary', themeSettings.bgPrimary);
+      root.style.setProperty('--bg-secondary', themeSettings.mode === 'light' ? '#d4e2e2' : '#091011');
+      root.style.setProperty('--card-bg', themeSettings.cardBg);
+      root.style.setProperty('--text-main', themeSettings.textMain);
+      root.style.setProperty('--accent-color', themeSettings.accent);
+      root.style.setProperty('--accent-text', getContrastText(themeSettings.accent));
+
+      // Sync color pickers
+      document.getElementById('pick-bg-primary').value = themeSettings.bgPrimary;
+      document.getElementById('pick-card-bg').value = themeSettings.cardBg;
+      document.getElementById('pick-text-main').value = themeSettings.textMain;
+      document.getElementById('pick-accent').value = themeSettings.accent;
+    }
+
+    function applyPresetTheme(mode) {
+      if (mode === 'light') {
+        themeSettings = {
+          mode: 'light',
+          bgPrimary: '#e7efef',
+          cardBg: '#ffffff',
+          textMain: '#13282a',
+          accent: '#163a3d'
+        };
+      } else {
+        themeSettings = {
+          mode: 'dark',
+          bgPrimary: '#13282a',
+          cardBg: '#586567',
+          textMain: '#f3f7f7',
+          accent: '#ffffff'
+        };
+      }
+      localStorage.setItem(THEME_KEY, JSON.stringify(themeSettings));
+      applyThemeVariables();
+    }
+
+    function toggleDarkLight() {
+      applyPresetTheme(themeSettings.mode === 'dark' ? 'light' : 'dark');
+    }
+
+    function updateCustomColor() {
+      themeSettings.bgPrimary = document.getElementById('pick-bg-primary').value;
+      themeSettings.cardBg = document.getElementById('pick-card-bg').value;
+      themeSettings.textMain = document.getElementById('pick-text-main').value;
+      themeSettings.accent = document.getElementById('pick-accent').value;
+      localStorage.setItem(THEME_KEY, JSON.stringify(themeSettings));
+      applyThemeVariables();
+    }
+
+    function loadTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved) themeSettings = { ...themeSettings, ...JSON.parse(saved) };
+      } catch (e) {}
+      applyThemeVariables();
+    }
+
+    function openThemeModal() {
+      document.getElementById('modal-theme').classList.remove('hidden');
+    }
+
+    // ================= STATE PERSISTENCE =================
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.items = Array.isArray(parsed.items) && parsed.items.length ? parsed.items : structuredClone(DEFAULT_ITEMS);
+          state.conditions = Array.isArray(parsed.conditions) && parsed.conditions.length ? parsed.conditions : structuredClone(DEFAULT_CONDITIONS);
+        } else {
+          state.items = structuredClone(DEFAULT_ITEMS);
+          state.conditions = structuredClone(DEFAULT_CONDITIONS);
+        }
+      } catch (e) {
+        state.items = structuredClone(DEFAULT_ITEMS);
+        state.conditions = structuredClone(DEFAULT_CONDITIONS);
+      }
+      if (!state.items.some(i => i.id === state.selectedItemId)) {
+        state.selectedItemId = state.items[0]?.id || null;
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          items: state.items,
+          conditions: state.conditions
+        }));
+      } catch (e) {
+        console.warn('localStorage error:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // ================= NAVIGATION =================
+    function switchTab(tab) {
+      state.currentTab = tab;
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.getElementById('header-title').textContent = TAB_TITLES[tab];
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+
+      if (tab === 'shop') renderShop();
+      if (tab === 'conditions') renderConditions();
+      if (tab === 'travel') calculateTravel();
+      if (tab === 'weather') renderWeather();
+    }
+
+    function navigateTab(dir) {
+      const idx = TAB_ORDER.indexOf(state.currentTab);
+      const next = (idx + dir + TAB_ORDER.length) % TAB_ORDER.length;
+      switchTab(TAB_ORDER[next]);
+    }
+
+    // ================= SHOP =================
+    function renderShop() {
+      const catsEl = document.getElementById('shop-categories');
+      catsEl.innerHTML = SHOP_CATEGORIES.map(cat => `
+        <button onclick="selectCategory('${cat}')"
+          class="dm-pill rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-bold ${state.activeCategory === cat ? 'active' : ''}">
+          ${cat}
+        </button>
+      `).join('');
+
+      const sel = document.getElementById('input-item-cat');
+      if (sel) {
+        sel.innerHTML = SHOP_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+
+      renderShopList();
+      renderShopDetail();
+    }
+
+    function selectCategory(cat) {
+      state.activeCategory = cat;
+      const first = state.items.find(i => i.category === cat);
+      if (first) state.selectedItemId = first.id;
+      renderShop();
+    }
+
+    function renderShopList() {
+      const q = (document.getElementById('shop-search')?.value || '').trim().toLowerCase();
+      const filtered = state.items.filter(item =>
+        item.category === state.activeCategory &&
+        (!q || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q))
+      );
+
+      const grid = document.getElementById('shop-items-grid');
+      const empty = document.getElementById('shop-empty');
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map((item, idx) => {
+        const isActive = item.id === state.selectedItemId;
+        return `
+          <div class="flex items-center gap-2 cursor-pointer group" onclick="selectItem(${item.id})">
+            <span class="num-badge w-8 h-8 rounded-full flex items-center justify-center text-xs shrink-0 ${isActive ? 'active' : ''}">
+              ${idx + 1}
+            </span>
+            <div class="dm-pill flex-1 rounded-full px-4 py-2 text-sm font-bold truncate ${isActive ? 'active' : ''}">
+              ${item.name}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectItem(id) {
+      state.selectedItemId = id;
+      renderShopList();
+      renderShopDetail();
+    }
+
+    function getAbacusSVG() {
+      return `
+        <svg class="w-40 h-32 mx-auto opacity-35 my-4" viewBox="0 0 160 120" fill="none" stroke="currentColor" stroke-width="3">
+          <rect x="12" y="14" width="136" height="92" rx="10"/>
+          <line x1="40" y1="14" x2="40" y2="106"/>
+          <line x1="70" y1="14" x2="70" y2="106"/>
+          <line x1="100" y1="14" x2="100" y2="106"/>
+          <line x1="128" y1="14" x2="128" y2="106"/>
+          <rect x="30" y="34" width="20" height="10" rx="5" fill="currentColor" fill-opacity="0.25"/>
+          <rect x="30" y="64" width="20" height="10" rx="5" fill="currentColor" fill-opacity="0.25"/>
+          <rect x="60" y="24" width="20" height="10" rx="5" fill="currentColor" fill-opacity="0.25"/>
+          <rect x="60" y="76" width="20" height="10" rx="5" fill="currentColor" fill-opacity="0.25"/>
+          <rect x="90" y="42" width="20" height="10" rx="5" fill="currentColor" fill-opacity="0.25"/>
+          <rect x="90" y="60" width="20" height="10" rx="5" fill="currentColor" fill-opacity="0.25"/>
+          <rect x="118" y="30" width="20" height="10" rx="5" fill="currentColor" fill-opacity="0.25"/>
+          <rect x="118" y="80" width="20" height="10" rx="5" fill="currentColor" fill-opacity="0.25"/>
+        </svg>
+      `;
+    }
+
+    function normalizeWeightDisplay(w) {
+      if (!w || w === '0' || w === '0 kg') return '0 kg';
+      return w.toLowerCase().includes('kg') ? w : `${w} kg`;
+    }
+
+    function renderShopDetail() {
+      const card = document.getElementById('shop-detail-card');
+      const item = state.items.find(i => i.id === state.selectedItemId);
+      if (!item) {
+        card.innerHTML = `<div class="text-center opacity-60 my-auto">اختر غرضاً لعرض تفاصيله.</div>`;
+        return;
+      }
+
+      const formattedDesc = item.desc.replace(/\n/g, '<br/>');
+
+      card.innerHTML = `
+        <div>
+          <div class="flex items-start justify-between gap-2 pb-3 border-b-2 mb-4" style="border-color: var(--border-soft);">
+            <h2 class="text-2xl font-extrabold leading-tight">${item.name}</h2>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openShopItemModal(${item.id})" title="تعديل"
+                class="w-8 h-8 rounded-full dm-pill flex items-center justify-center text-xs transition">✏️</button>
+              <button onclick="deleteShopItem(${item.id})" title="حذف"
+                class="w-8 h-8 rounded-full dm-pill hover:bg-rose-500/40 flex items-center justify-center text-xs transition">🗑️</button>
+            </div>
+          </div>
+
+          <p class="opacity-95 text-base sm:text-lg leading-relaxed">${formattedDesc}</p>
+          ${item.svg === 'abacus' ? getAbacusSVG() : ''}
+        </div>
+
+        <div class="mt-6">
+          <div class="border-t-2 border-dashed mb-4" style="border-color: var(--border-soft);"></div>
+          <div class="flex items-center justify-between">
+            <!-- Weight in KG -->
+            <div class="flex items-center gap-2">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17m-6 0h12M5 7h14M6 7l-2.5 6a2.5 2.5 0 005 0L6 7zm12 0l-2.5 6a2.5 2.5 0 005 0L18 7z"/>
+              </svg>
+              <span class="text-xl font-bold" dir="ltr">${normalizeWeightDisplay(item.weight)}</span>
+            </div>
+
+            <!-- Price in الذهب / الفضة / النحاس -->
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl font-bold">${item.price || '—'}</span>
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <ellipse cx="9" cy="8" rx="5" ry="2.2"/>
+                <path d="M4 8v4c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2V8"/>
+                <ellipse cx="15" cy="14" rx="5" ry="2.2" fill="currentColor" fill-opacity="0.25"/>
+                <path d="M10 14v3.5c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2V14"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openShopItemModal(editId = null) {
+      const form = document.getElementById('form-shop-item');
+      form.reset();
+      const sel = document.getElementById('input-item-cat');
+      sel.innerHTML = SHOP_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+
+      if (editId) {
+        const item = state.items.find(i => i.id === editId);
+        if (!item) return;
+        document.getElementById('shop-modal-heading').textContent = 'تعديل الغرض';
+        document.getElementById('edit-item-id').value = item.id;
+        document.getElementById('input-item-name').value = item.name;
+        document.getElementById('input-item-cat').value = item.category;
+
+        // Parse price number & currency (ذهب / فضة / نحاس)
+        const parts = (item.price || '1 ذهب').split(' ');
+        document.getElementById('input-item-price-num').value = parts[0] || '1';
+        const curr = parts[1] && ['ذهب', 'فضة', 'نحاس'].includes(parts[1]) ? parts[1] : 'ذهب';
+        document.getElementById('input-item-currency').value = curr;
+
+        document.getElementById('input-item-weight').value = (item.weight || '1 kg').replace(/\s*kg/i, '');
+        document.getElementById('input-item-desc').value = item.desc;
+      } else {
+        document.getElementById('shop-modal-heading').textContent = 'إضافة غرض جديد';
+        document.getElementById('edit-item-id').value = '';
+        document.getElementById('input-item-cat').value = state.activeCategory;
+        document.getElementById('input-item-price-num').value = '1';
+        document.getElementById('input-item-currency').value = 'ذهب';
+      }
+      document.getElementById('modal-shop-item').classList.remove('hidden');
+    }
+
+    function saveShopItem(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-item-id').value;
+      const priceNum = document.getElementById('input-item-price-num').value.trim() || '1';
+      const currency = document.getElementById('input-item-currency').value;
+      const rawWeight = document.getElementById('input-item-weight').value.trim() || '0';
+      const weightKg = rawWeight.toLowerCase().includes('kg') ? rawWeight : `${rawWeight} kg`;
+
+      const payload = {
+        name: document.getElementById('input-item-name').value.trim(),
+        category: document.getElementById('input-item-cat').value,
+        price: `${priceNum} ${currency}`,
+        weight: weightKg,
+        desc: document.getElementById('input-item-desc').value.trim()
+      };
+
+      if (editId) {
+        const idx = state.items.findIndex(i => i.id === Number(editId));
+        if (idx !== -1) state.items[idx] = { ...state.items[idx], ...payload };
+        state.selectedItemId = Number(editId);
+        showToast('تم تعديل الغرض وحفظه');
+      } else {
+        const newId = Date.now();
+        state.items.push({ id: newId, ...payload });
+        state.activeCategory = payload.category;
+        state.selectedItemId = newId;
+        showToast('تمت إضافة الغرض بنجاح');
+      }
+
+      persistState();
+      closeModal('modal-shop-item');
+      renderShop();
+    }
+
+    function deleteShopItem(id) {
+      state.items = state.items.filter(i => i.id !== id);
+      const next = state.items.find(i => i.category === state.activeCategory) || state.items[0];
+      state.selectedItemId = next ? next.id : null;
+      persistState();
+      renderShop();
+      showToast('تم حذف الغرض');
+    }
+
+    // ================= CONDITIONS (TAROT CARDS + CROSS-LINKING) =================
+    function linkifyConditionText(text, currentCondId) {
+      let result = text.replace(/\n/g, '<br/>');
+      const others = [...state.conditions]
+        .filter(c => c.id !== currentCondId)
+        .sort((a, b) => b.name.length - a.name.length);
+
+      others.forEach(c => {
+        if (result.includes(c.name)) {
+          const safe = `<button type="button" class="cond-link" onclick="event.stopPropagation(); openLinkedCondition('${c.id}')">${c.name}</button>`;
+          result = result.replaceAll(c.name, safe);
+        }
+      });
+      return result;
+    }
+
+    function renderConditions() {
+      const q = (document.getElementById('cond-search')?.value || '').trim().toLowerCase();
+      const filtered = state.conditions.filter(c =>
+        !q || c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q)
+      );
+
+      const grid = document.getElementById('conditions-grid');
+      grid.innerHTML = filtered.map(c => `
+        <article class="tarot-card rounded-[22px] p-5 flex flex-col justify-between min-h-[220px]">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">${c.icon || '✨'}</span>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full dm-pill">حالة</span>
+            </div>
+            <h3 class="text-xl font-extrabold mb-2 pb-2 border-b" style="border-color: var(--border-soft);">${c.name}</h3>
+            <p class="text-sm opacity-90 leading-relaxed">${linkifyConditionText(c.desc, c.id)}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openLinkedCondition(id) {
+      const c = state.conditions.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('popup-cond-title').textContent = `${c.icon || '✨'} ${c.name}`;
+      document.getElementById('popup-cond-desc').textContent = c.desc;
+      document.getElementById('modal-cond-popup').classList.remove('hidden');
+    }
+
+    function openConditionModal() {
+      document.getElementById('input-cond-name').value = '';
+      document.getElementById('input-cond-icon').value = '✨';
+      document.getElementById('input-cond-desc').value = '';
+      document.getElementById('modal-cond-edit').classList.remove('hidden');
+    }
+
+    function saveCondition(e) {
+      e.preventDefault();
+      state.conditions.push({
+        id: 'cond_' + Date.now(),
+        name: document.getElementById('input-cond-name').value.trim(),
+        icon: document.getElementById('input-cond-icon').value.trim() || '✨',
+        desc: document.getElementById('input-cond-desc').value.trim()
+      });
+      persistState();
+      closeModal('modal-cond-edit');
+      renderConditions();
+      showToast('تمت إضافة الحالة الجديدة');
+    }
+
+    // ================= TRAVEL CALCULATOR =================
+    function formatDuration(hours) {
+      if (!isFinite(hours) || hours <= 0) return 'غير متاح';
+      if (hours < 1) return `${Math.round(hours * 60)} دقيقة`;
+      if (hours < 24) {
+        const h = Math.floor(hours);
+        const m = Math.round((hours - h) * 60);
+        return m > 0 ? `${h} ساعة و ${m} د` : `${h} ساعة`;
+      }
+      const days = Math.floor(hours / 8);
+      const remHours = (hours % 8).toFixed(1).replace('.0', '');
+      return days >= 1
+        ? `${days} يوم سفر${Number(remHours) > 0 ? ` و ${remHours} ساعة` : ''}`
+        : `${hours.toFixed(1)} ساعة`;
+    }
+
+    function calculateTravel() {
+      const val = parseFloat(document.getElementById('calc-distance').value) || 0;
+      const unit = document.getElementById('calc-unit').value;
+      const terrain = document.getElementById('calc-terrain').value;
+
+      let miles = val;
+      if (unit === 'km') miles = val * 0.621371;
+      if (unit === 'meter') miles = val / 1609.344;
+
+      const km = miles * 1.609344;
+      const meters = km * 1000;
+
+      document.getElementById('conv-mile').textContent = miles.toFixed(miles < 1 ? 3 : 2);
+      document.getElementById('conv-km').textContent = km.toFixed(km < 1 ? 3 : 2);
+      document.getElementById('conv-meter').textContent = Math.round(meters).toLocaleString('en-US');
+
+      let fastMph = 4, normMph = 3, slowMph = 2;
+
+      if (terrain === 'rough') {
+        fastMph = 2; normMph = 1.5; slowMph = 1;
+      } else if (terrain === 'mountain_boots') {
+        fastMph = 1 / 3; normMph = 1 / 4; slowMph = 1 / 6;
+      } else if (terrain === 'mountain_noboots') {
+        fastMph = 1 / 6; normMph = 1 / 8; slowMph = 1 / 12;
+      } else if (terrain === 'sled') {
+        fastMph = 0; normMph = 0.5; slowMph = 1 / 3;
+      }
+
+      document.getElementById('time-fast').textContent = fastMph > 0 ? formatDuration(miles / fastMph) : 'لا تتجاوز الطبيعي';
+      document.getElementById('time-normal').textContent = formatDuration(miles / normMph);
+      document.getElementById('time-slow').textContent = formatDuration(miles / slowMph);
+    }
+
+    // ================= WEATHER =================
+    function renderWeather() {
+      const w = WEATHER_PRESETS.find(p => p.id === state.activeWeatherId) || WEATHER_PRESETS[0];
+      document.getElementById('weather-icon').textContent = w.icon;
+      document.getElementById('weather-title').textContent = w.title;
+      document.getElementById('weather-note').textContent = w.note;
+      document.getElementById('weather-temp').textContent = w.temp;
+      document.getElementById('weather-wind').textContent = w.wind;
+      document.getElementById('weather-vis').textContent = w.vis;
+
+      document.getElementById('weather-grid').innerHTML = WEATHER_PRESETS.map(p => `
+        <button onclick="setWeather('${p.id}')"
+          class="dm-pill rounded-2xl p-3 flex flex-col items-center gap-1 ${p.id === state.activeWeatherId ? 'active' : ''}">
+          <span class="text-2xl">${p.icon}</span>
+          <span class="text-xs sm:text-sm font-bold">${p.title}</span>
+        </button>
+      `).join('');
+    }
+
+    function setWeather(id) {
+      state.activeWeatherId = id;
+      renderWeather();
+    }
+
+    function randomWeather() {
+      const pick = WEATHER_PRESETS[Math.floor(Math.random() * WEATHER_PRESETS.length)];
+      state.activeWeatherId = pick.id;
+      renderWeather();
+    }
+
+    // ================= DATA MANAGEMENT & BACKUP =================
+    function openDataModal() {
+      document.getElementById('modal-data').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify({ items: state.items, conditions: state.conditions, theme: themeSettings }, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'dm-screen-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير النسخة الاحتياطية بنجاح');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.items)) state.items = parsed.items;
+          if (Array.isArray(parsed.conditions)) state.conditions = parsed.conditions;
+          if (parsed.theme) {
+            themeSettings = { ...themeSettings, ...parsed.theme };
+            localStorage.setItem(THEME_KEY, JSON.stringify(themeSettings));
+            applyThemeVariables();
+          }
+          persistState();
+          renderShop();
+          renderConditions();
+          closeModal('modal-data');
+          showToast('تم استيراد البيانات بنجاح');
+        } catch {
+          showToast('ملف النسخة الاحتياطية غير صالح');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function importCSV(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = reader.result.split(/\r?\n/).filter(l => l.trim());
+        let added = 0;
+        lines.forEach((line, i) => {
+          const cols = line.split(',').map(s => s.replace(/^"|"$/g, '').trim());
+          if (cols.length >= 2 && !(i === 0 && (cols[0].includes('الاسم') || cols[0].toLowerCase().includes('name')))) {
+            const rawW = cols[3] || '1';
+            state.items.push({
+              id: Date.now() + i,
+              name: cols[0] || 'غرض جديد',
+              category: SHOP_CATEGORIES.includes(cols[1]) ? cols[1] : SHOP_CATEGORIES[0],
+              price: cols[2] || '1 ذهب',
+              weight: rawW.toLowerCase().includes('kg') ? rawW : `${rawW} kg`,
+              desc: cols[4] || ''
+            });
+            added++;
+          }
+        });
+        persistState();
+        renderShop();
+        closeModal('modal-data');
+        showToast(`تم استيراد ${added} غرض من ملف CSV`);
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToDefaults() {
+      state.items = structuredClone(DEFAULT_ITEMS);
+      state.conditions = structuredClone(DEFAULT_CONDITIONS);
+      state.activeCategory = SHOP_CATEGORIES[0];
+      state.selectedItemId = 1;
+      persistState();
+      renderShop();
+      renderConditions();
+      closeModal('modal-data');
+      showToast('تمت إعادة البيانات الافتراضية');
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      loadTheme();
+      loadState();
+      switchTab('shop');
+    });
+  </script>
+</body>
+</html>
